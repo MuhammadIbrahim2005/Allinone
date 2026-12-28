@@ -54,8 +54,6 @@ const App = () => {
       if (s % 4 === 0 || s % 8 === 3) sound(ctxRef.current, 150, 0, 0.25, 0.3, 'sine', 50);
       if (s % 4 === 2) sound(ctxRef.current, 320, 0, 0.08, 0.12, 'triangle', 190);
     }, 240);
-    const btn = document.getElementById('mute');
-    if (btn) btn.textContent = 'Pause music';
   };
 
   const handleHonk = () => {
@@ -70,10 +68,6 @@ const App = () => {
     } catch (e) {
       setOpened(true);
     }
-  };
-
-  const handleMute = () => {
-    music(!playingRef.current);
   };
 
   const handleShare = async () => {
@@ -135,10 +129,6 @@ const App = () => {
         <p className="big text-3xl">Duaon mein yaad rakhna</p>
       </main>
       <div className="band" />
-
-      <button id="mute" className="btn mute-btn" onClick={handleMute}>
-        Pause music
-      </button>
     </div>
   );
 };
