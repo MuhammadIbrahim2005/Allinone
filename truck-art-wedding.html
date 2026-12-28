@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ahmed & Bushra | Shaadi Invitation</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#1238a8;color:#fff;font-family:'Baloo 2',sans-serif;text-align:center;overflow-x:hidden}
+  .big{font-family:'Lilita One',sans-serif;color:#ffd60a;text-shadow:3px 3px 0 #d7192d,6px 6px 0 #101438;line-height:1.15}
+  .name{font-size:clamp(2.4rem,11vw,5rem)}
+  .band{height:28px;background:repeating-conic-gradient(#ffd60a 0 25%,#d7192d 0 50%,#00a878 0 75%,#ff4fa3 0) 0 0/56px 56px;border-block:4px solid #fff}
+  .board{border:6px solid #ffd60a;outline:6px dotted #ff4fa3;outline-offset:4px;border-radius:28px;box-shadow:inset 0 0 0 5px #fff;padding:2rem 1.2rem}
+  .btn{background:#ffd60a;color:#101438;border:3px solid #101438;border-radius:12px;padding:.4rem 1rem;font-weight:700;display:inline-block;box-shadow:4px 4px 0 #101438;text-shadow:none}
+  .btn:focus-visible{outline:4px solid #fff}
+  .flower{display:block;margin:auto;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,#ffd60a 0 18%,#101438 19% 23%,#0000 24%),repeating-conic-gradient(#ff4fa3 0 30deg,#fff 0 60deg);border:5px solid #00a878;animation:spin 12s linear infinite}
+  @keyframes spin{to{rotate:360deg}}
+  #shutter{position:fixed;inset:0;z-index:20;background:repeating-linear-gradient(#d7192d 0 34px,#8f0d1d 34px 40px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;padding:1rem;transition:transform 1.8s cubic-bezier(.7,0,.3,1) .5s,visibility 0s 2.3s}
+  .up #shutter{transform:translateY(-101%);visibility:hidden}
+  #horn{font-size:1.5rem;animation:honk 1.2s infinite}
+  @keyframes honk{20%{scale:1.12}40%{scale:1}}
+  .up .rise{animation:rise .9s 1.4s cubic-bezier(.2,1.5,.4,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(80px)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="shutter">
+  <div class="flower"></div>
+  <p class="big name">Shaadi<br>Mubarak</p>
+  <button id="horn" class="btn">Honk the horn to open</button>
+</div>
+
+<div class="band"></div>
+<main class="max-w-3xl mx-auto px-5 py-10 space-y-12">
+  <header class="board rise" style="background:#00775a">
+    <div class="flower"></div>
+    <p class="text-xl mt-4">Mr. &amp; Mrs. Asif Mehmood<br>invite you to the wedding of their son</p>
+    <h1 class="big name mt-4">Ahmed Asif Ali</h1>
+    <p class="text-2xl font-bold">with</p>
+    <h2 class="big name">Bushra Afzaal</h2>
+  </header>
+  <div id="events" class="space-y-12"></div>
+  <section>
+    <h3 class="big text-3xl" id="label"></h3>
+    <p id="count" class="big text-4xl mt-4"></p>
+  </section>
+  <button id="share" class="btn">Share invitation</button>
+  <p class="big text-3xl">Duaon mein yaad rakhna</p>
+</main>
+<div class="band"></div>
+<button id="mute" class="btn fixed bottom-3 right-3 z-10">Pause music</button>
+
+<script>
+const $ = id => document.getElementById(id);
+// name, start, calendar end, venue, colour, shown time, weekday
+const events = [
+  ['Mehndi', '2027-01-21T19:00', '2027-01-21T22:00', 'Dehleez Marquee', '#00775a', '7 to 10 pm', 'Thursday'],
+  ['Barat',  '2027-01-22T18:00', '2027-01-22T22:00', 'Montreal Marquee', '#c4122f', '6 pm', 'Friday'],
+  ['Walima', '2027-01-23T19:00', '2027-01-23T22:00', 'Dehleez Marquee', '#7b1fa2', '7 pm', 'Saturday']
+];
+const date = t => new Date(t + ':00+05:00');
+const utc = t => date(t).toISOString().replace(/[-:]|\.\d{3}/g, '');
+
+$('events').innerHTML = events.map(([n, s, e, v, c, time, day]) => `
+  <article class="board rise" style="background:${c}">
+    <h3 class="big text-5xl">${n}</h3>
+    <p class="text-2xl font-bold mt-4">${day}, ${+s.slice(8, 10)} January 2027</p>
+    <p class="text-2xl">${time} at ${v}</p>
+    <div class="flex flex-wrap justify-center gap-4 mt-5">
+      <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v)}">View map</a>
+      <a class="btn" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${n}+of+Ahmed+and+Bushra&dates=${utc(s)}/${utc(e)}&location=${encodeURIComponent(v)}">Add to calendar</a>
+    </div>
+  </article>`).join('');
+
+function countdown() {
+  const next = events.find(x => date(x[1]) > Date.now());
+  $('label').textContent = next ? `${next[0]} starts in` : 'Thank you for your prayers';
+  const s = next ? (date(next[1]) - Date.now()) / 1000 : 0;
+  $('count').textContent = next ? `${s / 86400 | 0}d ${s / 3600 % 24 | 0}h ${s / 60 % 60 | 0}m ${s % 60 | 0}s` : '';
+}
+countdown();
+setInterval(countdown, 1000);
+
+/* Truck horn, then an original bouncy tune with a dhol beat (Web Audio) */
+let ctx, timer, step = 0, playing = false;
+const tune = [69,73,76,73,78,76,73,71, 69,71,73,76,74,73,71,69];
+function sound(f, at, len, vol, type, end) {
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (end) o.frequency.exponentialRampToValueAtTime(end, t + len);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(ctx.destination);
+  o.start(t); o.stop(t + len);
+}
+function music(on) {
+  playing = on;
+  $('mute').textContent = on ? 'Pause music' : 'Play music';
+  clearInterval(timer);
+  if (!on) return;
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  ctx.resume();
+  timer = setInterval(() => {
+    const s = step++ % 16;
+    sound(440 * 2 ** ((tune[s] - 69) / 12), 0, .25, .1, 'triangle');
+    if (s % 4 === 0 || s % 8 === 3) sound(150, 0, .25, .3, 'sine', 50);
+    if (s % 4 === 2) sound(320, 0, .08, .12, 'triangle', 190);
+  }, 240);
+}
+
+$('horn').onclick = () => {
+  document.body.classList.add('up');
+  scrollTo(0, 0);
+  try {
+    music(true);
+    [0, .25, .5].forEach((at, i) => [392, 494].forEach(f => sound(f * (i === 1 ? 1.25 : 1), at, .22, .08, 'sawtooth')));
+  } catch (e) {}
+};
+$('mute').onclick = () => music(!playing);
+$('share').onclick = async () => {
+  try {
+    if (navigator.share) await navigator.share({ title: document.title, url: location.href });
+    else { await navigator.clipboard.writeText(location.href); $('share').textContent = 'Link copied'; }
+  } catch (e) {}
+};
+</script>
+</body>
+</html>
