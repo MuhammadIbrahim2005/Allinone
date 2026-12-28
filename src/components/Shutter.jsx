@@ -4,7 +4,7 @@ const Shutter = ({ onHonk }) => {
       <div className="flower" />
       <p className="big name">Shaadi<br />Mubarak</p>
       <button id="horn" className="btn honk-btn" onClick={onHonk}>
-        Honk the horn to open
+        Tap to open
       </button>
     </div>
   );
