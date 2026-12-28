@@ -15,5 +15,6 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^4.2.1",
     "vite": "^5.1.0"
-  }
+  },
+  "postinstall": "chmod -R +x node_modules/.bin 2>/dev/null || true"
 }
