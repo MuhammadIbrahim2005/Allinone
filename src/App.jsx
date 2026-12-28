@@ -110,7 +110,7 @@ const App = () => {
       {!opened && <Shutter onHonk={handleHonk} />}
 
       <div className="band" />
-      <main className="max-w-3xl mx-auto px-5 py-10 space-y-12">
+      <main className="max-w-3xl mx-auto px-5 py-6 space-y-6">
         <header className="board rise scroll-reveal" style={{ background: '#00775a' }}>
           <div className="flower" />
           <p className="text-xl mt-4">
@@ -129,7 +129,7 @@ const App = () => {
 
         <Countdown />
 
-        <button id="share" className="btn mt-8" onClick={handleShare}>
+        <button id="share" className="btn mt-4" onClick={handleShare}>
           {shareText}
         </button>
         <p className="big text-3xl">Duaon mein yaad rakhna</p>

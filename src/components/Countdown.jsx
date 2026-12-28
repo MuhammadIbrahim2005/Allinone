@@ -34,7 +34,7 @@ const Countdown = () => {
       <h3 className="big text-3xl" id="label">
         {label}
       </h3>
-      <p className="big text-4xl mt-4" id="count">
+      <p className="big text-4xl mt-2" id="count">
         {count}
       </p>
     </section>
