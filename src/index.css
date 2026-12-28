@@ -163,8 +163,12 @@ body {
   visibility: hidden;
 }
 
-#shutter .big {
+#shutter .flower {
   margin: 0;
+}
+
+#shutter .big {
+  margin: -0.75rem 0 0 0;
 }
 
 .mute-btn {
