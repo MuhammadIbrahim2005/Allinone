@@ -10,6 +10,8 @@ const sprig = (x, flip) => `<g transform="translate(${x} 140) scale(${flip} 1)" 
 
 const art = `<svg class="flowers" viewBox="0 0 400 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${sprig(45, 1)}${sprig(355, -1)}${sprig(70, -1)}${sprig(320, 1)}${bloom(115, 140, 55, '#d9588a')}${bloom(285, 140, 45, '#e877a4')}${bloom(200, 145, 75, '#ef8fb8')}${bloom(160, 150, 40, '#c94678')}</svg>`;
 
+const Flower = () => <div dangerouslySetInnerHTML={{ __html: art }} />;
+
 const events = [
   ['Mehndi', '2027-01-21T19:00', '2027-01-21T22:00', 'Dehleez Marquee', 'Thursday, 21 January', '7 to 10 pm'],
   ['Barat', '2027-01-22T18:00', '2027-01-22T22:00', 'Montreal Marquee', 'Friday, 22 January', '6 pm'],
@@ -119,15 +121,11 @@ export default function App() {
     };
   }, [opened]);
 
-  useEffect(() => {
-    if (!opened) return;
-    document.querySelectorAll('.card').forEach((c) => c.insertAdjacentHTML('beforeend', art));
-  }, [opened]);
-
   if (!opened) {
     return (
       <div id="cover" className="cover">
         <div className="card w-full max-w-sm">
+          <Flower />
           <h1 className="serif names">Ahmed<br />&amp; Bushra</h1>
           <button id="open" className="btn mt-6" onClick={handleOpen}>Open invitation</button>
         </div>
@@ -140,11 +138,13 @@ export default function App() {
       <div id="bar"></div>
       <main className="max-w-4xl mx-auto px-4 py-10 grid gap-8 md:grid-cols-2 items-start">
         <section className="card reveal md:col-span-2 w-full max-w-md mx-auto">
+          <Flower />
           <p className="font-bold">You are invited<br />to the wedding of our son</p>
           <h2 className="serif names my-6">Ahmed Asif Ali<br />&amp; Bushra Afzaal</h2>
           <p>With love,<br /><b>Mr. &amp; Mrs. Asif Mehmood</b></p>
         </section>
         <section className="card reveal">
+          <Flower />
           <h3 className="serif text-3xl">Countdown</h3>
           <p id="count" className="serif italic text-3xl mt-6">{count}</p>
           <p id="label" className="mt-3">{label}</p>
@@ -152,6 +152,7 @@ export default function App() {
         <div id="events" className="contents">
           {events.map(([n, s, e, v, d, t]) => (
             <section key={n} className="card reveal">
+              <Flower />
               <h3 className="serif italic text-5xl">{n}</h3>
               <p className="mt-4 font-bold">{d} 2027<br />{t}</p>
               <p className="serif text-2xl my-4">{v}</p>
@@ -161,6 +162,7 @@ export default function App() {
           ))}
         </div>
         <section className="card reveal md:col-span-2 w-full max-w-md mx-auto">
+          <Flower />
           <h3 className="serif italic text-5xl">THANK<br />YOU!</h3>
           <p className="mt-4">Your presence and prayers will complete our joy.</p>
         </section>
