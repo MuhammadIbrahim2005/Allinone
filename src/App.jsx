@@ -1,136 +1,170 @@
-import { useEffect, useRef, useState } from 'react';
-import Shutter from './components/Shutter';
-import EventCard from './components/EventCard';
-import Countdown from './components/Countdown';
+import { useState, useEffect, useRef } from 'react';
 import './index.css';
 
-const EVENTS = [
-  ['Mehndi', '2027-01-21T19:00', '2027-01-21T22:00', 'Dehleez Marquee', '#00775a', '7 to 10 pm', 'Thursday'],
-  ['Barat', '2027-01-22T18:00', '2027-01-22T22:00', 'Montreal Marquee', '#c4122f', '6 pm', 'Friday'],
-  ['Walima', '2027-01-23T19:00', '2027-01-23T22:00', 'Dehleez Marquee', '#7b1fa2', '7 pm', 'Saturday'],
-];
+const $ = (id) => document.getElementById(id);
 
-const TUNE = [69, 73, 76, 73, 78, 76, 73, 71, 69, 71, 73, 76, 74, 73, 71, 69];
+const bloom = (x, y, r, c) => `<g transform="translate(${x} ${y})">${[-80, -40, 0, 40, 80].map((a, i) =>
+  `<ellipse transform="rotate(${a})" cy="${-r * 0.55}" rx="${r * 0.42}" ry="${r * 0.65}" fill="${i % 2 ? '#f7bdd6' : c}" stroke="#fff"/>`).join('')}</g>`;
+
+const sprig = (x, flip) => `<g transform="translate(${x} 140) scale(${flip} 1)" stroke="#5f9e6e" fill="#9fd3a8"><path d="M0 0Q10-70 60-110" fill="none" stroke-width="2"/>${[[8, -42, -50], [14, -55, 40], [25, -78, -35], [36, -86, 50], [52, -103, -10]].map(([a, b, r]) => `<ellipse cx="${a}" cy="${b}" rx="7" ry="14" transform="rotate(${r} ${a} ${b})"/>`).join('')}</g>`;
+
+const art = `<svg class="flowers" viewBox="0 0 400 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${sprig(45, 1)}${sprig(355, -1)}${sprig(70, -1)}${sprig(320, 1)}${bloom(115, 140, 55, '#d9588a')}${bloom(285, 140, 45, '#e877a4')}${bloom(200, 145, 75, '#ef8fb8')}${bloom(160, 150, 40, '#c94678')}</svg>`;
+
+const events = [
+  ['Mehndi', '2027-01-21T19:00', '2027-01-21T22:00', 'Dehleez Marquee', 'Thursday, 21 January', '7 to 10 pm'],
+  ['Barat', '2027-01-22T18:00', '2027-01-22T22:00', 'Montreal Marquee', 'Friday, 22 January', '6 pm'],
+  ['Walima', '2027-01-23T19:00', '2027-01-23T22:00', 'Dehleez Marquee', 'Saturday, 23 January', '7 pm']
+];
 
 const date = (t) => new Date(t + ':00+05:00');
 const utc = (t) => date(t).toISOString().replace(/[-:]|\.\d{3}/g, '');
 
-const sound = (ctx, f, at, len, vol, type, end) => {
-  const o = ctx.createOscillator();
-  const g = ctx.createGain();
-  const t = ctx.currentTime + at;
-  o.type = type;
-  o.frequency.setValueAtTime(f, t);
-  if (end) o.frequency.exponentialRampToValueAtTime(end, t + len);
-  g.gain.setValueAtTime(vol, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + len);
-  o.connect(g).connect(ctx.destination);
-  o.start(t);
-  o.stop(t + len);
-};
-
-const App = () => {
+export default function App() {
+  const [opened, setOpened] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [count, setCount] = useState('');
+  const [label, setLabel] = useState('until the next celebration');
   const ctxRef = useRef(null);
   const timerRef = useRef(null);
   const stepRef = useRef(0);
-  const playingRef = useRef(false);
-  const [opened, setOpened] = useState(false);
-  const [shareText, setShareText] = useState('Share invitation');
 
-  const music = (on) => {
-    playingRef.current = on;
+  const bass = [50, 45, 47, 42, 43, 38, 43, 45];
+  const chords = [[62, 66, 69], [61, 64, 69], [62, 66, 71], [61, 66, 69], [59, 62, 67], [57, 62, 66], [59, 62, 67], [61, 64, 69]];
+  const violin = [78, 76, 74, 73, 71, 69, 71, 73, 74, 73, 71, 69, 67, 66, 67, 64];
+
+  useEffect(() => {
+    if (!playing) return;
+    if (!ctxRef.current) ctxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    ctxRef.current.resume();
+    beat();
+    timerRef.current = setInterval(beat, 1600);
+    return () => clearInterval(timerRef.current);
+  }, [playing]);
+
+  const note = (m, at, len, vol) => {
+    const o = ctxRef.current.createOscillator();
+    const g = ctxRef.current.createGain();
+    const t = ctxRef.current.currentTime + at;
+    o.type = 'triangle';
+    o.frequency.value = 440 * 2 ** ((m - 69) / 12);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    o.connect(g).connect(ctxRef.current.destination);
+    o.start(t);
+    o.stop(t + len);
+  };
+
+  const beat = () => {
+    const i = stepRef.current % 8;
+    note(bass[i], 0, 1.8, 0.12);
+    chords[i].forEach((m, k) => note(m, k * 0.4, 1.2, 0.07));
+    note(violin[stepRef.current % 16], 0, 1.7, 0.12);
+    stepRef.current++;
+  };
+
+  const toggleMusic = () => {
+    const on = !playing;
+    setPlaying(on);
+    const btn = $('mute');
+    if (btn) btn.textContent = on ? 'Pause music' : 'Play music';
     if (!on) {
       clearInterval(timerRef.current);
-      document.getElementById('mute')?.textContent?.replace?.('Pause music', 'Play music');
-      const btn = document.getElementById('mute');
-      if (btn) btn.textContent = 'Play music';
-      return;
     }
-    ctxRef.current = ctxRef.current || new (window.AudioContext || window.webkitAudioContext)();
-    ctxRef.current.resume();
-    timerRef.current = setInterval(() => {
-      const s = stepRef.current++ % 16;
-      sound(ctxRef.current, 440 * 2 ** ((TUNE[s] - 69) / 12), 0, 0.25, 0.1, 'triangle');
-      if (s % 4 === 0 || s % 8 === 3) sound(ctxRef.current, 150, 0, 0.25, 0.3, 'sine', 50);
-      if (s % 4 === 2) sound(ctxRef.current, 320, 0, 0.08, 0.12, 'triangle', 190);
-    }, 240);
   };
 
-  const handleHonk = () => {
-    document.body.classList.add('shutter-open');
+  const handleOpen = () => {
+    setOpened(true);
     window.scrollTo(0, 0);
-    try {
-      music(true);
-      [0, 0.25, 0.5].forEach((at, i) =>
-        [392, 494].forEach((f) => sound(ctxRef.current, f * (i === 1 ? 1.25 : 1), at, 0.22, 0.08, 'sawtooth'))
-      );
-      setTimeout(() => setOpened(true), 600);
-    } catch (e) {
-      setOpened(true);
-    }
+    try { toggleMusic(); } catch (e) {}
+    const petalInterval = setInterval(() => {
+      if (document.hidden) return;
+      const p = document.createElement('i');
+      p.className = 'petal';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.animationDuration = 6 + Math.random() * 5 + 's';
+      p.onanimationend = () => p.remove();
+      document.body.append(p);
+    }, 600);
+    return () => clearInterval(petalInterval);
   };
 
-  const handleShare = async () => {
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: document.title, url: location.href });
-      } else {
-        await navigator.clipboard.writeText(location.href);
-        setShareText('Link copied');
-        setTimeout(() => setShareText('Share invitation'), 2000);
-      }
-    } catch (e) {}
-  };
-
-  // Scroll reveal observer
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('revealed');
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    document.querySelectorAll('.scroll-reveal').forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    const countdown = () => {
+      const next = events.find((x) => date(x[1]) > Date.now());
+      const s = next ? (date(next[1]) - Date.now()) / 1000 : 0;
+      setCount(`${s / 86400 | 0}d ${s / 3600 % 24 | 0}h ${s / 60 % 60 | 0}m ${s % 60 | 0}s`);
+      setLabel(next ? 'until the next celebration' : 'Thank you for your prayers');
+    };
+    countdown();
+    const id = setInterval(countdown, 1000);
+    return () => clearInterval(id);
   }, []);
 
+  useEffect(() => {
+    const observer = new IntersectionObserver((list) => {
+      list.forEach((x) => x.target.classList.toggle('seen', x.isIntersecting));
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach((c) => observer.observe(c));
+    const onScroll = () => {
+      const bar = $('bar');
+      if (bar) bar.style.width = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100 + '%';
+    };
+    window.addEventListener('scroll', onScroll);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    document.querySelectorAll('.card').forEach((c) => c.insertAdjacentHTML('beforeend', art));
+  }, []);
+
+  if (!opened) {
+    return (
+      <div id="cover" className="cover">
+        <div className="card w-full max-w-sm">
+          <h1 className="serif names">Ahmed<br />&amp; Bushra</h1>
+          <button id="open" className="btn mt-6" onClick={handleOpen}>Open invitation</button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className={opened ? 'shutter-open' : ''}>
-      {!opened && <Shutter onHonk={handleHonk} />}
-
-      <div className="band" />
-      <main className="max-w-3xl mx-auto px-5 py-6 space-y-6">
-        <header className="board rise scroll-reveal" style={{ background: '#00775a' }}>
-          <div className="flower" />
-          <p className="text-xl mt-4">
-            Mr. &amp; Mrs. Asif Mehmood<br /> invite you to the wedding of their son
-          </p>
-          <h1 className="big name mt-4">Ahmed Asif Ali</h1>
-          <p className="text-2xl font-bold">with</p>
-          <h2 className="big name">Bushra Afzaal</h2>
-        </header>
-
-        <div id="events" className="space-y-12">
-          {EVENTS.map((event, index) => (
-            <EventCard key={index} event={event} index={index} />
+    <>
+      <div id="bar"></div>
+      <main className="max-w-4xl mx-auto px-4 py-10 grid gap-8 md:grid-cols-2 items-start">
+        <section className="card reveal md:col-span-2 w-full max-w-md mx-auto">
+          <p className="font-bold">You are invited<br />to the wedding of our son</p>
+          <h2 className="serif names my-6">Ahmed Asif Ali<br />&amp; Bushra Afzaal</h2>
+          <p>With love,<br /><b>Mr. &amp; Mrs. Asif Mehmood</b></p>
+        </section>
+        <section className="card reveal">
+          <h3 className="serif text-3xl">Countdown</h3>
+          <p id="count" className="serif italic text-3xl mt-6">{count}</p>
+          <p id="label" className="mt-3">{label}</p>
+        </section>
+        <div id="events" className="contents">
+          {events.map(([n, s, e, v, d, t]) => (
+            <section key={n} className="card reveal">
+              <h3 className="serif italic text-5xl">{n}</h3>
+              <p className="mt-4 font-bold">{d} 2027<br />{t}</p>
+              <p className="serif text-2xl my-4">{v}</p>
+              <a className="btn m-1" target="_blank" rel="noopener" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v)}`}>View map</a>
+              <a className="btn m-1" target="_blank" rel="noopener" href={`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${n}+of+Ahmed+and+Bushra&dates=${utc(s)}/${utc(e)}&location=${encodeURIComponent(v)}`}>Add to calendar</a>
+            </section>
           ))}
         </div>
-
-        <Countdown />
-
-        <button id="share" className="btn mt-4" onClick={handleShare}>
-          {shareText}
-        </button>
-        <p className="big text-3xl">Duaon mein yaad rakhna</p>
+        <section className="card reveal md:col-span-2 w-full max-w-md mx-auto">
+          <h3 className="serif italic text-5xl">THANK<br />YOU!</h3>
+          <p className="mt-4">Your presence and prayers will complete our joy.</p>
+        </section>
       </main>
-      <div className="band" />
-    </div>
+      <button id="mute" className="btn fixed bottom-3 right-3 z-10" onClick={toggleMusic}>
+        {playing ? 'Pause music' : 'Play music'}
+      </button>
+    </>
   );
-};
-
-export default App;
+}
