@@ -102,6 +102,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!opened) return;
     const observer = new IntersectionObserver((list) => {
       list.forEach((x) => x.target.classList.toggle('seen', x.isIntersecting));
     }, { threshold: 0.12 });
@@ -111,15 +112,17 @@ export default function App() {
       if (bar) bar.style.width = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100 + '%';
     };
     window.addEventListener('scroll', onScroll);
+    onScroll();
     return () => {
       observer.disconnect();
       window.removeEventListener('scroll', onScroll);
     };
-  }, []);
+  }, [opened]);
 
   useEffect(() => {
+    if (!opened) return;
     document.querySelectorAll('.card').forEach((c) => c.insertAdjacentHTML('beforeend', art));
-  }, []);
+  }, [opened]);
 
   if (!opened) {
     return (
