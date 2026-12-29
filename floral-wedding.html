@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ahmed & Bushra | Wedding Invitation</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,900&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#e9e9ea;color:#141414;font-family:Montserrat,sans-serif;text-align:center;overflow-x:hidden}
+  .serif{font-family:'Playfair Display',serif;font-weight:900;line-height:1;letter-spacing:-.02em}
+  .names{font-size:clamp(2.6rem,12vw,4rem);text-transform:uppercase}
+  .card{position:relative;overflow:hidden;background:linear-gradient(#fff,#f7f7f8);border:10px solid #fff;box-shadow:0 14px 30px #0002;padding:2.5rem 1.2rem 9rem}
+  .flowers{position:absolute;left:0;bottom:0;width:100%;height:9rem;transform-origin:bottom;animation:sway 5s ease-in-out infinite alternate;pointer-events:none}
+  @keyframes sway{from{transform:rotate(-1.2deg) scale(1.03)}to{transform:rotate(1.2deg) scale(1.03)}}
+  .reveal{opacity:0;transform:translateY(70px) scale(.95);transition:opacity 1s,transform 1s}
+  .reveal.seen{opacity:1;transform:none}
+  .btn{border:2px solid #141414;padding:.5rem 1rem;font-weight:700;font-size:.85rem;display:inline-block;background:#fff}
+  .btn:hover,.btn:focus-visible{background:#d9588a;border-color:#d9588a;color:#fff}
+  #cover{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:1rem;background:#e9e9ea;transition:opacity 1s,visibility 1s}
+  .opened #cover{opacity:0;visibility:hidden}
+  #bar{position:fixed;top:0;left:0;height:4px;background:#d9588a;z-index:10;width:0}
+  .petal{position:fixed;top:-20px;width:12px;height:16px;border-radius:80% 0;background:#f4a6c6;pointer-events:none;z-index:15;animation:fall linear forwards}
+  @keyframes fall{to{transform:translate(60px,110vh) rotate(500deg)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.petal{display:none}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="cover">
+  <div class="card w-full max-w-sm">
+    <h1 class="serif names">Ahmed<br>&amp; Bushra</h1>
+    <button id="open" class="btn mt-6">Open invitation</button>
+  </div>
+</div>
+
+<main class="max-w-4xl mx-auto px-4 py-10 grid gap-8 md:grid-cols-2 items-start">
+  <section class="card reveal md:col-span-2 w-full max-w-md mx-auto">
+    <p class="font-bold">You are invited<br>to the wedding of our son</p>
+    <h2 class="serif names my-6">Ahmed Asif Ali<br>&amp; Bushra Afzaal</h2>
+    <p>With love,<br><b>Mr. &amp; Mrs. Asif Mehmood</b></p>
+  </section>
+  <section class="card reveal">
+    <h3 class="serif text-3xl">Countdown</h3>
+    <p id="count" class="serif italic text-3xl mt-6"></p>
+    <p id="label" class="mt-3"></p>
+  </section>
+  <div id="events" class="contents"></div>
+  <section class="card reveal md:col-span-2 w-full max-w-md mx-auto">
+    <h3 class="serif italic text-5xl">THANK<br>YOU!</h3>
+    <p class="mt-4">Your presence and prayers will complete our joy.</p>
+  </section>
+</main>
+<button id="mute" class="btn fixed bottom-3 right-3 z-10">Pause music</button>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* Flowers drawn with SVG, added to every card */
+const bloom = (x, y, r, c) => `<g transform="translate(${x} ${y})">${[-80, -40, 0, 40, 80].map((a, i) =>
+  `<ellipse transform="rotate(${a})" cy="${-r * .55}" rx="${r * .42}" ry="${r * .65}" fill="${i % 2 ? '#f7bdd6' : c}" stroke="#fff"/>`).join('')}</g>`;
+const sprig = (x, flip) => `<g transform="translate(${x} 140) scale(${flip} 1)" stroke="#5f9e6e" fill="#9fd3a8"><path d="M0 0Q10-70 60-110" fill="none" stroke-width="2"/>${[[8,-42,-50],[14,-55,40],[25,-78,-35],[36,-86,50],[52,-103,-10]].map(([a,b,r]) => `<ellipse cx="${a}" cy="${b}" rx="7" ry="14" transform="rotate(${r} ${a} ${b})"/>`).join('')}</g>`;
+const art = `<svg class="flowers" viewBox="0 0 400 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${sprig(45, 1)}${sprig(355, -1)}${sprig(70, -1)}${sprig(320, 1)}${bloom(115, 140, 55, '#d9588a')}${bloom(285, 140, 45, '#e877a4')}${bloom(200, 145, 75, '#ef8fb8')}${bloom(160, 150, 40, '#c94678')}</svg>`;
+
+const events = [
+  ['Mehndi', '2027-01-21T19:00', '2027-01-21T22:00', 'Dehleez Marquee', 'Thursday, 21 January', '7 to 10 pm'],
+  ['Barat', '2027-01-22T18:00', '2027-01-22T22:00', 'Montreal Marquee', 'Friday, 22 January', '6 pm'],
+  ['Walima', '2027-01-23T19:00', '2027-01-23T22:00', 'Dehleez Marquee', 'Saturday, 23 January', '7 pm']
+];
+const date = t => new Date(t + ':00+05:00');
+const utc = t => date(t).toISOString().replace(/[-:]|\.\d{3}/g, '');
+$('events').innerHTML = events.map(([n, s, e, v, d, t]) => `
+  <section class="card reveal">
+    <h3 class="serif italic text-5xl">${n}</h3>
+    <p class="mt-4 font-bold">${d} 2027<br>${t}</p>
+    <p class="serif text-2xl my-4">${v}</p>
+    <a class="btn m-1" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v)}">View map</a>
+    <a class="btn m-1" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${n}+of+Ahmed+and+Bushra&dates=${utc(s)}/${utc(e)}&location=${encodeURIComponent(v)}">Add to calendar</a>
+  </section>`).join('');
+document.querySelectorAll('.card').forEach(c => c.insertAdjacentHTML('beforeend', art));
+
+/* Scroll effects */
+const watcher = new IntersectionObserver(list => list.forEach(x => x.target.classList.toggle('seen', x.isIntersecting)), { threshold: .12 });
+document.querySelectorAll('.reveal').forEach(c => watcher.observe(c));
+addEventListener('scroll', () => $('bar').style.width = scrollY / (document.body.scrollHeight - innerHeight) * 100 + '%');
+
+/* Pachelbel's Canon in D (public domain), played with Web Audio */
+let ctx, timer, step = 0, playing = false;
+const bass = [50,45,47,42,43,38,43,45];
+const chords = [[62,66,69],[61,64,69],[62,66,71],[61,66,69],[59,62,67],[57,62,66],[59,62,67],[61,64,69]];
+const violin = [78,76,74,73,71,69,71,73, 74,73,71,69,67,66,67,64];
+function note(m, at, len, vol) {
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
+  o.type = 'triangle';
+  o.frequency.value = 440 * 2 ** ((m - 69) / 12);
+  g.gain.setValueAtTime(.001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + .08);
+  g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(ctx.destination);
+  o.start(t); o.stop(t + len);
+}
+function beat() {
+  const i = step % 8;
+  note(bass[i], 0, 1.8, .12);
+  chords[i].forEach((m, k) => note(m, k * .4, 1.2, .07));
+  note(violin[step % 16], 0, 1.7, .12);
+  step++;
+}
+function music(on) {
+  playing = on;
+  $('mute').textContent = on ? 'Pause music' : 'Play music';
+  clearInterval(timer);
+  if (!on) return;
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  ctx.resume();
+  beat();
+  timer = setInterval(beat, 1600);
+}
+
+$('open').onclick = () => {
+  document.body.classList.add('opened');
+  scrollTo(0, 0);
+  try { music(true); } catch (e) {}
+  setInterval(() => {
+    if (document.hidden) return;
+    const p = document.createElement('i');
+    p.className = 'petal';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = 6 + Math.random() * 5 + 's';
+    p.onanimationend = () => p.remove();
+    document.body.append(p);
+  }, 600);
+};
+$('mute').onclick = () => music(!playing);
+
+function countdown() {
+  const next = events.find(x => date(x[1]) > Date.now());
+  const s = next ? (date(next[1]) - Date.now()) / 1000 : 0;
+  $('count').textContent = `${s / 86400 | 0}d ${s / 3600 % 24 | 0}h ${s / 60 % 60 | 0}m ${s % 60 | 0}s`;
+  $('label').textContent = next ? 'until the next celebration' : 'Thank you for your prayers';
+}
+countdown();
+setInterval(countdown, 1000);
+</script>
+</body>
+</html>
