@@ -63,19 +63,22 @@ const sprig = (x, flip) => `<g transform="translate(${x} 140) scale(${flip} 1)" 
 const art = `<svg class="flowers" viewBox="0 0 400 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${sprig(45, 1)}${sprig(355, -1)}${sprig(70, -1)}${sprig(320, 1)}${bloom(115, 140, 55, '#d9588a')}${bloom(285, 140, 45, '#e877a4')}${bloom(200, 145, 75, '#ef8fb8')}${bloom(160, 150, 40, '#c94678')}</svg>`;
 
 const events = [
-  ['Mehndi', '2027-01-21T19:00', '2027-01-21T22:00', 'Dehleez Marquee', 'Thursday, 21 January', '7 to 10 pm'],
-  ['Barat', '2027-01-22T18:00', '2027-01-22T22:00', 'Montreal Marquee', 'Friday, 22 January', '6 pm'],
+  ['Mehndi', '2027-01-21T19:00', '2027-01-21T22:00', 'Dehleez Marquee', 'Thursday, 21 January', '7 pm'],
+  ['Barat', '2027-01-22T18:00', '2027-01-22T22:00', 'Montreal Marquee', 'Friday, 22 January', '6 pm', 'Islamabad Expy, near Gulberg Greens, Interchange, Islamabad'],
   ['Walima', '2027-01-23T19:00', '2027-01-23T22:00', 'Dehleez Marquee', 'Saturday, 23 January', '7 pm']
 ];
 const date = t => new Date(t + ':00+05:00');
 const utc = t => date(t).toISOString().replace(/[-:]|\.\d{3}/g, '');
-$('events').innerHTML = events.map(([n, s, e, v, d, t]) => `
+$('events').innerHTML = events.map(([n, s, e, v, d, t, a]) => `
   <section class="card reveal">
     <h3 class="serif italic text-5xl">${n}</h3>
     <p class="mt-4 font-bold">${d} 2027<br>${t}</p>
-    <p class="serif text-2xl my-4">${v}</p>
-    <a class="btn m-1" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v)}">View map</a>
-    <a class="btn m-1" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${n}+of+Ahmed+and+Bushra&dates=${utc(s)}/${utc(e)}&location=${encodeURIComponent(v)}">Add to calendar</a>
+    <div class="my-4">
+      <p class="serif text-2xl">${v}</p>
+      ${a ? `<p class="text-sm mt-1">${a}</p>` : ''}
+    </div>
+    <a class="btn m-1" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a ? `${v}, ${a}` : v)}">View map</a>
+    <a class="btn m-1" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${n}+of+Ahmed+and+Bushra&dates=${utc(s)}/${utc(e)}&location=${encodeURIComponent(a ? `${v}, ${a}` : v)}">Add to calendar</a>
   </section>`).join('');
 document.querySelectorAll('.card').forEach(c => c.insertAdjacentHTML('beforeend', art));
 

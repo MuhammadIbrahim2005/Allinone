@@ -13,8 +13,8 @@ const art = `<svg class="flowers" viewBox="0 0 400 140" preserveAspectRatio="xMi
 const Flower = () => <div dangerouslySetInnerHTML={{ __html: art }} />;
 
 const events = [
-  ['Mehndi', '2027-01-21T19:00', '2027-01-21T22:00', 'Dehleez Marquee', 'Thursday, 21 January', '7 to 10 pm'],
-  ['Barat', '2027-01-22T18:00', '2027-01-22T22:00', 'Montreal Marquee', 'Friday, 22 January', '6 pm'],
+  ['Mehndi', '2027-01-21T19:00', '2027-01-21T22:00', 'Dehleez Marquee', 'Thursday, 21 January', '7 pm'],
+  ['Barat', '2027-01-22T18:00', '2027-01-22T22:00', 'Montreal Marquee', 'Friday, 22 January', '6 pm', 'Islamabad Expy, near Gulberg Greens, Interchange, Islamabad'],
   ['Walima', '2027-01-23T19:00', '2027-01-23T22:00', 'Dehleez Marquee', 'Saturday, 23 January', '7 pm']
 ];
 
@@ -150,14 +150,17 @@ export default function App() {
           <p id="label" className="mt-3">{label}</p>
         </section>
         <div id="events" className="contents">
-          {events.map(([n, s, e, v, d, t]) => (
+          {events.map(([n, s, e, v, d, t, a]) => (
             <section key={n} className="card reveal">
               <Flower />
               <h3 className="serif italic text-5xl">{n}</h3>
               <p className="mt-4 font-bold">{d} 2027<br />{t}</p>
-              <p className="serif text-2xl my-4">{v}</p>
-              <a className="btn m-1" target="_blank" rel="noopener" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v)}`}>View map</a>
-              <a className="btn m-1" target="_blank" rel="noopener" href={`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${n}+of+Ahmed+and+Bushra&dates=${utc(s)}/${utc(e)}&location=${encodeURIComponent(v)}`}>Add to calendar</a>
+              <div className="my-4">
+                <p className="serif text-2xl">{v}</p>
+                {a && <p className="text-sm mt-1">{a}</p>}
+              </div>
+              <a className="btn m-1" target="_blank" rel="noopener" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a ? `${v}, ${a}` : v)}`}>View map</a>
+              <a className="btn m-1" target="_blank" rel="noopener" href={`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${n}+of+Ahmed+and+Bushra&dates=${utc(s)}/${utc(e)}&location=${encodeURIComponent(a ? `${v}, ${a}` : v)}`}>Add to calendar</a>
             </section>
           ))}
         </div>
